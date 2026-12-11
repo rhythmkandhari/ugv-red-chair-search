@@ -29,6 +29,7 @@ Seeds 1000 and above are reserved for closed-loop trials and never used for trai
 - Gate A: approved 2026-12-11
 - Gate B: approved 2026-12-11
 - Gate C: approved 2026-12-11
+- Gate D: approved 2026-12-11
 - Override: red flag neural-net-small-data - user approved fine-tuning YOLO11n on 1,716 frames 2026-12-11 - reason: transfer learning from COCO weights, checked on rooms never trained on
 
 ## Notes and figures
