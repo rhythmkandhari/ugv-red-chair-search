@@ -10,7 +10,8 @@ and reports `TARGET_REACHED`.
 One trial on a seeded room (builds the world, launches Gazebo headless, runs the mission, scores it):
 
 ```bash
-python run.py --seed 7
+ros2 launch ugv_search demo.launch.py seed:=7      # ROS 2 way: Gazebo window, robot moves live
+python run.py --seed 7                              # batch way: headless, one CSV row
 ```
 
 Add `--gui` to watch it in Gazebo. The result is printed and appended to `results/trials.csv`.

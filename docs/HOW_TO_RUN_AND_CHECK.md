@@ -3,6 +3,30 @@
 All commands are for a normal terminal on this machine. Use a fresh terminal, **not** the conda one
 (conda breaks ROS: `conda deactivate` first).
 
+## 0. The proper ROS 2 way (Gazebo window, robot moving live)
+
+Use a terminal **without conda** (run `conda deactivate` until no `(...)` prefix), then:
+
+```bash
+source /opt/ros/humble/setup.bash && source /home/mars/assignment_ws/install/setup.bash
+ros2 launch ugv_search demo.launch.py seed:=7
+```
+
+This opens Gazebo with the room for seed 7, spawns the robot, and starts two ROS nodes:
+`mission_node` (the robot's brain: camera + LiDAR + odometry in, `/cmd_vel` and `/mission_status` out)
+and `score_node` (reads ground truth and prints `RESULT SUCCESS` or `RESULT FAIL` when the robot reports).
+Press Ctrl-C to quit. Other rooms: `seed:=3`, `seed:=1014` (the failing one), `gui:=false` for no window.
+
+To run the pieces yourself in separate terminals:
+
+```bash
+ros2 launch ugv_search sim.launch.py world:=/tmp/ugv_seed7.world gui:=true yaw:=0.0   # simulator only (needs a world file)
+ros2 run ugv_search mission_node --ros-args -p use_sim_time:=true                    # the robot's brain
+ros2 run ugv_search score_node --ros-args -p use_sim_time:=true -p seed:=7           # scorer
+```
+
+(Easiest is the single `demo.launch.py` command above; it writes the world file for you.)
+
 ## 1. One-time setup (build)
 
 ```bash
