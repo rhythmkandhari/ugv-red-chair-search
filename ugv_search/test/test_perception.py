@@ -42,6 +42,7 @@ def test_colour_decision():
     red, coloured = colour_counts(crop_hsv(image, [10, 10, 70, 70]))
     assert red == 0 and not is_red(red, coloured)
     assert not is_red(0, 0)
+    assert is_red(2000, 2000, 10000) and not is_red(2000, 2000, 40000)  # red seen through a grey chair
 
 
 def test_pixels_under_a_nearer_box_are_not_counted():

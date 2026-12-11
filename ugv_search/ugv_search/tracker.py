@@ -5,11 +5,13 @@ detection adds a vote to the nearest track and the target is the track that is r
 most of its votes.
 """
 import math
+import os
 
 MATCH = 0.7           # m; a detection this close to a track is the same chair
 BEARING_MATCH = 0.09  # rad; for a detection with no range, match by direction instead
-CONFIRM_VOTES = 3
-CONFIRM_SHARE = 0.6
+CONFIRM_VOTES = 6
+CONFIRM_SHARE = 0.75
+RANGE_METHOD = os.environ.get("RANGE_METHOD", "both")
 SMOOTH = 0.4          # weight of the newest position; odometry drifts, so recent beats old
 
 
@@ -31,7 +33,14 @@ class Track:
 
 
 def best_range(detection):
-    """Floor contact when the feet are visible, else the known-height estimate."""
+    """Floor contact when the feet are visible, else the known-height estimate.
+
+    RANGE_METHOD=floor or height uses that one estimator alone (the ablation in brief 4.3).
+    """
+    if RANGE_METHOD == 'floor':
+        return detection['range_floor']
+    if RANGE_METHOD == 'height':
+        return detection['range_height']
     return detection['range_floor'] if detection['range_floor'] is not None else detection['range_height']
 
 

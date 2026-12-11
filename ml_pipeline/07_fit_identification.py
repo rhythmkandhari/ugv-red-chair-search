@@ -23,33 +23,33 @@ for row, boxes in zip(fit.itertuples(), metrics.truth(fit)):
     image = cv2.imread(str(metrics.DATA / 'images' / row.image))
     for box, distance, visible, name, _ in boxes:
         nearer = [b[0] for b in boxes if b[0] is not box]
-        rows.append({'name': name, 'visible': visible, 'range': distance, 'box': box,
+        rows.append({'area': max((box[2] - box[0]) * (box[3] - box[1]), 1), 'name': name, 'visible': visible, 'range': distance, 'box': box,
                      'hsv': perception.crop_hsv(image, box, nearer)})
 print(len(rows), 'chair boxes;', sum(r['name'] == 'red_chair' for r in rows), 'are the red chair')
 
 best = None
-for sat, share, pixels in itertools.product((80, 110, 140), (0.3, 0.4, 0.5, 0.6, 0.7), (5, 12, 25, 50)):
+for sat, share, pixels, area in itertools.product((110, 140), (0.5, 0.7), (50,), (0.0, 0.03, 0.05, 0.08, 0.12, 0.16, 0.2)):
     tp = fp = fn = 0
     for r in rows:
         h, s, v = r['hsv'].T
         coloured = (s > sat) & (v > 35)
         red = (coloured & ((h <= perception.RED_HUE) | (h >= 180 - perception.RED_HUE))).sum()
-        says, truth = red >= pixels and red >= share * coloured.sum(), r['name'] == 'red_chair'
+        says, truth = red >= pixels and red >= share * coloured.sum() and red >= area * r['area'], r['name'] == 'red_chair'
         tp += says and truth
         fp += says and not truth
         fn += (not says) and truth
     f1 = 2 * tp / (2 * tp + fp + fn)
     if best is None or f1 > best[0]:
-        best = (f1, sat, share, pixels, tp, fp, fn)
-print('best colour test: F1 %.4f saturation>%d red share>=%.1f red pixels>=%d (tp %d, fp %d, fn %d)' % best)
+        best = (f1, sat, share, pixels, area, tp, fp, fn)
+print('best colour test: F1 %.4f saturation>%d red share>=%.1f red pixels>=%d box share>=%.2f (tp %d, fp %d, fn %d)' % best)
 
-sat, share, pixels = best[1:4]
+sat, share, pixels, area = best[1:5]
 wrong = Counter()
 for r in rows:
     h, s, v = r['hsv'].T
     coloured = (s > sat) & (v > 35)
     red = (coloured & ((h <= 8) | (h >= 172))).sum()
-    says, truth = red >= pixels and red >= share * coloured.sum(), r['name'] == 'red_chair'
+    says, truth = red >= pixels and red >= share * coloured.sum() and red >= area * r['area'], r['name'] == 'red_chair'
     if says != truth:
         wrong[('called red: ' if says else 'missed red: ') + r['name']] += 1
 print('mistakes:', dict(wrong))

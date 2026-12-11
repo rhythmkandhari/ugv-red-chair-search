@@ -21,11 +21,20 @@ TIME_LIMIT = 118.0
 SPIN_W = 0.9
 SPIN_EVERY = 3.0      # m driven between spins
 LOST_AFTER = 1.0      # s without the target in view during FINAL
+DETOUR_FOR = 8.0      # s of planned driving after the straight run to the chair was blocked
 SETTLE = 0.6          # s standing still before reporting
 
 
 def camera_pose(pose):
     return pose[0] + CAMERA_X * math.cos(pose[2]), pose[1] + CAMERA_X * math.sin(pose[2]), pose[2]
+
+
+def corridor_blocked(angles, ranges):
+    """True if the scan shows something in the 0.5 m wide strip up to 0.7 m ahead of the LiDAR."""
+    for angle, r in zip(angles, ranges):
+        if math.isfinite(r) and 0.1 < r * math.cos(angle) < 0.7 and abs(r * math.sin(angle)) < 0.25:
+            return True
+    return False
 
 
 def find_frontier(grid, pose, skip):
@@ -56,6 +65,7 @@ class Mission:
         self.frontier, self.skip = None, []
         self.target_view = None   # (time, range, bearing) from the latest detection of the target
         self.still_since = None
+        self.detour_until = -math.inf
         self.log = []
 
     # ---- helpers
@@ -99,7 +109,7 @@ class Mission:
             self.state = 'APPROACH'
             self._note(now, 'red chair confirmed')
         if self.state == 'APPROACH' and self.target_view and now - self.target_view[0] < LOST_AFTER \
-                and self.target_view[1] < FINAL_FROM:
+                and self.target_view[1] < FINAL_FROM and now > self.detour_until:
             self.state = 'FINAL'
             self._note(now, 'image steering')
         if self.state == 'FINAL' and (self.target_view is None or now - self.target_view[0] > 4.0):
@@ -142,7 +152,7 @@ class Mission:
         cam = camera_pose(pose)
         d = math.dist(cam[:2], target.xy)
         u = ((target.xy[0] - cam[0]) / max(d, 1e-6), (target.xy[1] - cam[1]) / max(d, 1e-6))
-        aim = STANDOFF + CAMERA_X + 0.5
+        aim = STANDOFF + CAMERA_X + (0.05 if now < self.detour_until else 0.5)
         goal = (target.xy[0] - aim * u[0], target.xy[1] - aim * u[1])
         v, w, arrived = self.nav.step(now, pose, scan, goal)
         if arrived or self.nav.unreachable:  # at the stand-off point but the chair is out of view: look for it
@@ -155,6 +165,11 @@ class Mission:
         if not fresh:  # chair out of view for a moment: turn towards where it was
             return 0.0, math.copysign(0.4, b), 'RUNNING'
         w = max(-0.8, min(0.8, 2.0 * b))
+        if r > 1.3 and corridor_blocked(scan[0], scan[1]):  # something between us and the chair: plan round it
+            self.detour_until = now + DETOUR_FOR
+            self.state = 'APPROACH'
+            self._note(now, 'straight run blocked, planning round it')
+            return 0.0, 0.0, 'RUNNING'
         if abs(b) > 0.35:
             return 0.0, w, 'RUNNING'
         if r > STOP_AT:

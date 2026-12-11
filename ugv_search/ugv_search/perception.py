@@ -15,9 +15,10 @@ from .chair import HEIGHT as CHAIR_HEIGHT
 from .labels import CAMERA_Z, FOCAL, HEIGHT, WIDTH
 
 # colour test, thresholds fitted on the training and validation frames (see 07_fit_identification.py)
-SATURATED = (140, 35)      # a pixel is "coloured" if saturation > 140 and value > 35 (of 255)
+SATURATED = (110, 35)      # a pixel is "coloured" if saturation > 110 and value > 35 (of 255)
 RED_HUE = 8                # red is hue <= 8 or >= 180 - 8 (OpenCV hue runs 0-179)
 RED_SHARE = 0.5            # share of coloured pixels that must be red
+RED_AREA = 0.12           # red pixels must also cover this share of the box (red seen through a grey chair is small)
 RED_PIXELS = 50            # and at least this many red pixels
 # known-height range: the box centre line is about this far behind the nearest chair point, m
 HEIGHT_OFFSET = 0.05
@@ -73,8 +74,9 @@ def colour_counts(hsv):
     return int(red.sum()), int(coloured.sum())
 
 
-def is_red(red, coloured):
-    return red >= RED_PIXELS and red >= RED_SHARE * coloured
+def is_red(red, coloured, area=None):
+    return (red >= RED_PIXELS and red >= RED_SHARE * coloured
+            and (area is None or red >= RED_AREA * area))
 
 
 class Perception:
@@ -98,7 +100,7 @@ class Perception:
         for k, (box, conf) in enumerate(zip(boxes, result.boxes.conf.numpy())):
             nearer = [o for j, o in enumerate(boxes) if j != k]  # overlap pixels belong to either chair
             red, coloured = colour_counts(crop_hsv(image_bgr, box, nearer))
-            found.append({'box': box.tolist(), 'confidence': float(conf), 'red': is_red(red, coloured),
+            found.append({'box': box.tolist(), 'confidence': float(conf), 'red': is_red(red, coloured, max((box[2] - box[0]) * (box[3] - box[1]), 1)),
                           'red_pixels': red, 'coloured_pixels': coloured, 'bearing': bearing(box),
                           'range_floor': range_ground_contact(box),
                           'range_height': range_known_height(box)})
