@@ -15,7 +15,7 @@ ros2 launch ugv_search demo.launch.py seed:=7
 This opens Gazebo with the room for seed 7, spawns the robot, and starts two ROS nodes:
 `mission_node` (the robot's brain: camera + LiDAR + odometry in, `/cmd_vel` and `/mission_status` out)
 and `score_node` (reads ground truth and prints `RESULT SUCCESS` or `RESULT FAIL` when the robot reports).
-Press Ctrl-C to quit. Other rooms: `seed:=3`, `seed:=1014` (the failing one), `gui:=false` for no window.
+RViz opens too (disable with `rviz:=false`): top view with the LiDAR map, chairs the robot tracked (red cylinder = target, label = red votes), the planned path (cyan), and an image panel with every detection boxed and labelled (green = judged red). Press Ctrl-C to quit. Other rooms: `seed:=3`, `seed:=1014` (the failing one), `gui:=false` for no window.
 
 To run the pieces yourself in separate terminals:
 
