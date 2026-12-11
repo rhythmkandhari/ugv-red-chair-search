@@ -18,9 +18,9 @@
 | 12 | Evaluation | done: AP50 0.997, recall 1-4 m 0.989, precision 0.961 at cut-off 0.2 (val) |
 | - | Gate C | approved, see line below |
 | 13 | Error analysis | done, validation only |
-| 14 | Final test | todo |
-| 15 | Deployment | todo |
-| 16 | Monitoring | todo |
+| 14 | Final test | done: recall 1-4 m 0.983, precision 0.975 on 365 test frames |
+| 15 | Deployment | weights saved as ugv_search/models/chair_yolo11n.pt, reload checked; CPU speed to be measured in the robot loop |
+| 16 | Monitoring | plan below |
 
 Data: `ml_pipeline/data/chairs` (not in Git), rebuilt with
 `python3 ugv_search/tools/make_dataset.py ml_pipeline/data/chairs --seeds 0-45 --views 40`.
@@ -102,6 +102,29 @@ Model rationale:
   precision >= 0.95" picked 0.2, which passed by 0.011; 0.25 loses almost no recall and gives
   precision 0.972, and a wrong box can end a trial.
 
+## Final test (step 14, 365 frames, 10 rooms, scored once, cut-off 0.25)
+
+| | validation | test |
+|---|---|---|
+| precision | 0.972 | 0.975 |
+| recall 1-4 m | 0.989 | 0.983 |
+| recall 0-1 / 1-2 / 2-4 / 4-6 m | 1.00 / 1.00 / 0.98 / 1.00 | 1.00 / 0.99 / 0.98 / 0.99 |
+| AP50 | 0.997 | 0.998 |
+
+Test matches validation, so the cut-off and epoch choice did not overfit the validation rooms.
+Both look high because every room uses one chair shape and plain colours. The goal (precision
+0.95, recall 0.90 from 1 to 4 m) is met; it says nothing about chairs that look different.
+
+## Monitoring and retraining (step 16)
+
+- Watch in closed-loop trials: share of frames with a chair box, box confidence, and how often the
+  box is cut off by the image edge. A drop of more than 10 points from the numbers above means the
+  scenes have drifted (new lighting, new chair shapes).
+- Retrain when recall 1-4 m falls under 0.90 or precision under 0.95 on a fresh set of rooms:
+  rebuild with `make_dataset.py` (new seeds), rerun `02_prep.py`, fine-tune from the saved weights,
+  and use new test rooms. Seeds 1000 and above stay reserved for closed-loop trials.
+- Known gaps to test next: darker and brighter light than 0.2-0.8, image noise, camera tilted down.
+
 ## Resume notes
 
 - GPU: kernel 6.8.0-136 has no NVIDIA module; boot 6.8.0-124 from GRUB. Train with
@@ -114,3 +137,4 @@ Model rationale:
 - Figure 13_calibration.png: How often a box is a real chair, by its confidence. Rising bars mean the confidence can be trusted when choosing a cut-off; 0.25 was chosen where almost all boxes are right.
 - Figure 13_recall_slices.png: Chairs found by range, by how much of the chair is visible, and by light level. The lowest bar is where the model is weakest.
 - Figure 13_false_positives.png: Wrong boxes above the cut-off (red) next to the true chair boxes (green). These show what the model confuses with a chair.
+- Step 14 final test: chair_recall_1_4m=0.9828 (touch 1, 2026-12-11)

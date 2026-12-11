@@ -6,3 +6,4 @@ __pycache__/
 /testbed_agent/
 ml_pipeline/data/
 ml_pipeline/runs/
+!ugv_search/models/chair_yolo11n.pt

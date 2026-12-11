@@ -1,7 +1,7 @@
 {
   "test_fingerprint": "e38ef83da07fb6946e9b8b91499519037d57f159a98554ee6204de5cd939d02e",
   "n_test": 365,
-  "test_touches": 0,
+  "test_touches": 1,
   "duplicates_dropped": 0,
   "split": "group",
   "created": "2026-12-11"
