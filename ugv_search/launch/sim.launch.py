@@ -21,6 +21,7 @@ def generate_launch_description():
         DeclareLaunchArgument('gui', default_value='false'),
         DeclareLaunchArgument('seed', default_value='0'),
         DeclareLaunchArgument('yaw', default_value='0.0'),
+        DeclareLaunchArgument('multiplier', default_value='1.0'),
         # never try to fetch models over the network
         SetEnvironmentVariable('GAZEBO_MODEL_DATABASE_URI', ''),
         IncludeLaunchDescription(
@@ -38,5 +39,6 @@ def generate_launch_description():
              arguments=['-entity', 'testbed', '-topic', 'robot_description', '-unpause',
                         '-Y', LaunchConfiguration('yaw')]),
         Node(package='ugv_search', executable='odom_noise', output='screen',
-             parameters=[sim_time, {'seed': ParameterValue(LaunchConfiguration('seed'), value_type=int)}]),
+             parameters=[sim_time, {'seed': ParameterValue(LaunchConfiguration('seed'), value_type=int),
+                         'multiplier': ParameterValue(LaunchConfiguration('multiplier'), value_type=float)}]),
     ])
