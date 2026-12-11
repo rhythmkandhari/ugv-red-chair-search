@@ -6,12 +6,12 @@
 | 2 | EDA | done: labels checked by eye; 970 frames show the red chair |
 | 3 | Define the prediction problem | done: contract below |
 | - | Gate A | approved, see line below |
-| 4 | Data cleaning | todo |
-| 5 | Data engineering | todo |
-| 6 | Split | todo |
-| 7 | Feature engineering | todo |
-| 8 | Preprocessing | todo |
-| - | Gate B | todo |
+| 4 | Data cleaning | done: 0 unreadable, wrong-size, missing-label or bad-box frames; nothing removed |
+| 5 | Data engineering | done: one row per frame already |
+| 6 | Split | done: by room, 1016 train / 335 val / 365 test, test fingerprint frozen |
+| 7 | Feature engineering | done: none, the detector reads pixels |
+| 8 | Preprocessing | done: YOLO resizing and scaling; augmentation on train only |
+| - | Gate B | waiting for the user |
 | 9 | Baseline | todo |
 | 10 | Training | todo |
 | 11 | Hyperparameter tuning | todo |
@@ -63,8 +63,18 @@ Seeds 1000 and above are reserved for closed-loop trials and never used for trai
 - Split: by room, about 60/20/20.
 - Baseline: COCO-pretrained YOLO11n on the same validation frames.
 
+## Training plan (steps 9-12)
+
+Model rationale:
+- traits: images, 1,716 frames (small), grouped by 46 rooms, one class
+- baseline: COCO-pretrained YOLO11n "chair" class on the validation rooms
+- candidates: YOLO11n fine-tuned from COCO weights, 640 px, up to 30 epochs, early stop after 10
+- ruled out: training from scratch (too few images); YOLO11s (slower; only if nano misses the goal); random split by frame (leaks rooms)
+- metric: precision and recall at IoU 0.5 by range, plus mAP50
+
 ## Resume notes
 
 - GPU: kernel 6.8.0-136 has no NVIDIA module; boot 6.8.0-124 from GRUB. Train with
   `conda activate pytorch`.
 - ROS tools must run with system Python, with conda deactivated.
+- Figure 04_split_by_range.png: Red-chair frames per range and split (1016/335/365 frames, no room shared). Every split covers 0-6 m, so scores by range are meaningful.
