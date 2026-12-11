@@ -14,7 +14,7 @@ BINS = [(0, 1), (1, 2), (2, 4), (4, 6), (6, 99)]
 
 
 def truth(frames):
-    """For each frame of the manifest: [(box in pixels, range in m), ...]."""
+    """For each frame of the manifest: [(box in pixels, range in m, visible share), ...]."""
     scenes, out = {}, []
     for row in frames.itertuples():
         scene = scenes.setdefault(row.seed, generate(row.seed))
@@ -26,7 +26,7 @@ def truth(frames):
             box = np.array([(x - w / 2) * 640, (y - h / 2) * 480,
                             (x + w / 2) * 640, (y + h / 2) * 480])
             nearest = min(views, key=lambda v: np.abs(np.array(v['box']) - box).sum())
-            boxes.append((box, nearest['range']))
+            boxes.append((box, nearest['range'], nearest['visible']))
         out.append(boxes)
     return out
 
@@ -56,7 +56,7 @@ def match(predictions, truths):
     detections, ranges = [], []
     for preds, boxes in zip(predictions, truths):
         free = list(range(len(boxes)))
-        ranges += [r for _, r in boxes]
+        ranges += [b[1] for b in boxes]
         for box, conf in sorted(preds, key=lambda p: -p[1]):
             best = max(free, key=lambda i: iou(box, boxes[i][0]), default=None)
             if best is not None and iou(box, boxes[best][0]) >= 0.5:

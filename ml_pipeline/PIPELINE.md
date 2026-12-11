@@ -17,7 +17,7 @@
 | 11 | Hyperparameter tuning | skipped on purpose: the first configuration met the goal; fewer validation looks |
 | 12 | Evaluation | done: AP50 0.997, recall 1-4 m 0.989, precision 0.961 at cut-off 0.2 (val) |
 | - | Gate C | approved, see line below |
-| 13 | Error analysis | todo |
+| 13 | Error analysis | done, validation only |
 | 14 | Final test | todo |
 | 15 | Deployment | todo |
 | 16 | Monitoring | todo |
@@ -89,6 +89,19 @@ Model rationale:
 - The validation set chose the last epoch and the cut-off, so these numbers are slightly optimistic.
 - First training attempt failed: batch 16 ran out of the 4 GB GPU; batch 8 worked.
 
+## Error analysis (step 13, validation rooms)
+
+- At cut-off 0.25: 501 boxes kept, 14 wrong (precision 0.972). 10 of the 14 overlap a real chair
+  (small extra or partial boxes), 2 sit on the red box or barrel, 1 on an obstacle, 1 unexplained.
+  Partial boxes matter for range: a box that misses the floor contact point gives a wrong range.
+- Misses: 1 of 490 chairs is never found; 3 fall under the cut-off. Chairs under 40 % visible are
+  found 95 % of the time (n = 38), all others 99-100 %. Light level makes no difference in the
+  0.2-0.8 range tested, so lighting stress tests must go beyond it.
+- Calibration: boxes at confidence above 0.9 were all real chairs; below 0.1 almost none were.
+- Cut-off fixed on validation before the test set was used: 0.25. The rule "most recall with
+  precision >= 0.95" picked 0.2, which passed by 0.011; 0.25 loses almost no recall and gives
+  precision 0.972, and a wrong box can end a trial.
+
 ## Resume notes
 
 - GPU: kernel 6.8.0-136 has no NVIDIA module; boot 6.8.0-124 from GRUB. Train with
@@ -98,3 +111,6 @@ Model rationale:
 - Figure 12_precision_recall.png: Precision against recall as the confidence cut-off moves, on the validation rooms. The fine-tuned curve stays near the top right; the pretrained one loses recall long before precision.
 - Figure 12_recall_by_range.png: Share of chairs found by distance, at the cut-off that keeps precision above 0.95. The pretrained model fails at both ends of the range; the fine-tuned one does not.
 - Figure 12_learning_curve.png: Loss and score per training pass. Validation loss keeps falling with training loss and the score levels off near 0.99, so the model has not memorised the training rooms.
+- Figure 13_calibration.png: How often a box is a real chair, by its confidence. Rising bars mean the confidence can be trusted when choosing a cut-off; 0.25 was chosen where almost all boxes are right.
+- Figure 13_recall_slices.png: Chairs found by range, by how much of the chair is visible, and by light level. The lowest bar is where the model is weakest.
+- Figure 13_false_positives.png: Wrong boxes above the cut-off (red) next to the true chair boxes (green). These show what the model confuses with a chair.
