@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+*.pt
+# personal reference configs and an unrelated earlier project
+/config/
+/testbed_agent/
