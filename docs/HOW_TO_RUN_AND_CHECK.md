@@ -17,6 +17,15 @@ Do the `source` and `export` lines again in every new terminal.
 
 ## 2. Run one trial (the one-command run)
 
+Easiest, from any terminal (conda or not, it cleans the environment itself):
+
+```bash
+cd /home/mars/assignment_ws/src && ./run.sh --seed 7 --gui
+```
+
+Or by hand (needs a terminal **without** conda; run `conda deactivate` until the prompt has no `(…)` prefix):
+
+
 ```bash
 cd /home/mars/assignment_ws/src
 python3 run.py --seed 7
