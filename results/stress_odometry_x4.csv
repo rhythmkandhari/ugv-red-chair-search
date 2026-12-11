@@ -1,0 +1,4 @@
+seed,reported,success,sim_time_s,range_m,bearing_deg,range_ok,bearing_ok,time_ok,collided,min_clearance_m,wrong_chair,detector_ms_mean,perception_ms_p95,mission_ms_max,loop_hz,light,image_noise,odom_x,note
+1000,TARGET_REACHED,True,41.7,1.048,-1.0,True,True,True,False,0.214,False,35.2,41.4,157.3,7.9,0.7543315307767986,0.0,4.0,"6.5s SEARCH: frontier 0.4,-3.0 | 22.2s SEARCH: frontier 4.7,-1.4 | 30.8s APPROACH: red chair confirmed | 33.8s FINAL: image steering | 41.7s DONE: reported range 1.05 bearing 0.0 deg"
+1001,TARGET_REACHED,True,13.8,1.029,0.2,True,True,True,False,0.456,False,40.9,60.1,3.2,9.6,0.5066404284123149,0.0,4.0,4.3s APPROACH: red chair confirmed | 6.3s FINAL: image steering | 13.8s DONE: reported range 1.05 bearing 0.1 deg
+1002,TARGET_REACHED,True,10.4,1.03,-0.1,True,True,True,False,0.431,True,34.9,39.8,2.7,9.5,0.7767315449694334,0.0,4.0,1.6s APPROACH: red chair confirmed | 2.5s FINAL: image steering | 10.4s DONE: reported range 1.05 bearing 0.1 deg

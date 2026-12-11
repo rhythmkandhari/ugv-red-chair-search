@@ -1,0 +1,4 @@
+seed,reported,success,sim_time_s,range_m,bearing_deg,range_ok,bearing_ok,time_ok,collided,min_clearance_m,wrong_chair,detector_ms_mean,perception_ms_p95,mission_ms_max,loop_hz,light,image_noise,odom_x,note
+1000,TARGET_NOT_FOUND,False,118.1,2.026,-89.6,False,False,True,False,0.187,False,33.2,178.2,193.7,6.9,0.7543315307767986,40.0,1.0,"7.3s SEARCH: frontier 3.5,-3.2 | 42.5s SEARCH: frontier 1.9,-7.2 | 72.7s SEARCH: frontier -4.1,-6.0 | 104.5s SEARCH: frontier -5.5,-2.9"
+1001,TARGET_NOT_FOUND,False,118.2,3.44,-108.9,False,False,True,True,-0.013,False,34.5,186.8,266.5,4.6,0.5066404284123149,40.0,1.0,"7.5s SEARCH: frontier -1.9,0.8 | 41.6s SEARCH: frontier 0.4,5.0"
+1002,TARGET_NOT_FOUND,False,118.2,2.408,-41.3,False,False,True,True,-0.028,False,35.5,188.5,275.5,5.2,0.7767315449694334,40.0,1.0,"7.1s SEARCH: frontier -4.6,1.2 | 39.4s SEARCH: frontier -2.0,3.2 | 56.9s SEARCH: frontier 0.9,6.2"

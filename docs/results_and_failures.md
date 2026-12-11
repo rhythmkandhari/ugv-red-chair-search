@@ -27,12 +27,26 @@ cycle to about 4 Hz; capping A* search time is the obvious fix.
 2. **Another object read as red.** The red barrel seen through a grey chair's open back made the grey chair
    look red (seed 1011 before the fix: stopped at the wrong chair after 2 s). Fixed by requiring the red to cover
    12 % of the box and 6 votes at 75 % red. It still happens on about 1 in 100 boxes offline.
-3. **Range lost up close.** Under 1 m the chair's feet or top leave the image, so one of the two range
+3. **Heavy image noise (stress test).** With sigma-40 noise the red chair is never confirmed and, in two of three rooms,
+   the robot touched an obstacle while the loop fell to about 5 Hz. The detector saw only clean images in training.
+4. **Range lost up close.** Under 1 m the chair's feet or top leave the image, so one of the two range
    estimators fails (floor contact missing in 32 % of frames under 1 m, known height in 95 %). The robot relies on
    floor contact for the last metre, so a chair partly outside the frame at the end would stall it.
 
-## Not done
-- The ablation of two range estimators in the closed loop (4.3) and the two stress runs (4.4) were not run.
-  The offline comparison of the two estimators (median error 3 cm floor contact against 9 cm known height, in
-  `results/perception/`) is the only evidence for 4.3. The stress predictions in `docs/stress_predictions.md`
-  were written and committed first, and have no results to compare against.
+## 4.3 Ablation: which range estimator (closed loop, seeds 1000-1002, `results/ablation_*.csv`)
+| Variant | Success | Times | Why |
+|---|---|---|---|
+| Floor contact, falling back to known height (the system) | 3 of 3 | 6.9, 14.2, 11.4 s | |
+| Floor contact only | 3 of 3 | 12.4, 14.1, 10.7 s | Same behaviour: it never needed the fallback in these rooms |
+| Known height only | 1 of 3 | 13.9 s; two timed out at 118 s | Inside about 1.2 m the chair's top leaves the image, so there is no range and the robot cannot finish the approach |
+Three rooms only: the direction is clear (known height alone cannot do the last metre), the sizes are not measured.
+Offline numbers agree (median range error 3 cm floor contact, 9 cm known height; known height usable in 5 %
+of frames under 1 m).
+
+## 4.4 Stress tests (3 rooms each; predictions committed first, outcomes in `docs/stress_predictions.md`)
+| Stress | Success | Predicted | Verdict |
+|---|---|---|---|
+| Image noise, sigma 40 | 0 of 3 (two touched an obstacle) | 50-70 % | Prediction too optimistic; the collisions were not predicted |
+| Odometry errors x4 | 3 of 3 | 0-15 points lower | Held; one room 6x slower because it had to explore |
+The noise result is the weak point of the system: the detector was trained on clean images only, and under heavy
+noise it never confirms the red chair.

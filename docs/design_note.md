@@ -28,7 +28,7 @@ known chair height. Bearing from the box centre. Rejected: LiDAR range (forbidde
 Evidence (unseen rooms, median error): floor contact 2-5 cm out to 6 m, known height 9-13 cm and unusable
 under 1 m; bearing error under 1.3 deg. Error of floor contact grows with distance squared (about 3 cm per
 pixel at 2 m, 26 cm per pixel at 6 m). Switch if: the camera is tilted or the floor is not flat; then use
-known height or a learned depth model. The closed-loop ablation of the two estimators was not run.
+known height or a learned depth model. Closed-loop ablation (3 rooms): floor contact alone 3 of 3, known height alone 1 of 3, because the chair's top leaves the image inside 1.2 m.
 
 **4. Tracker.** Chosen: chairs kept as points in the odometry frame, merged within 0.7 m, with red votes.
 Rejected: a full Kalman filter (odometry drifts about 0.1 deg/s, so old positions go stale and recent
@@ -50,6 +50,6 @@ Loop median 9.4 Hz against the 5 Hz requirement.
 ## Known limits
 - All rooms share one chair shape and plain colours, so the detector score shows new layouts, not new chair
   designs.
-- Closed-loop ablation (4.3) and stress tests (4.4) were not run; predictions are committed in
-  `docs/stress_predictions.md`.
+- Ablation (4.3) and stress tests (4.4) used only 3 rooms each, so they show direction, not rates.
+  Heavy image noise (sigma 40) failed 3 of 3; 4x odometry error passed 3 of 3. See `docs/results_and_failures.md`.
 - Seed 1014 fails: stuck between two obstacles near the chair.
