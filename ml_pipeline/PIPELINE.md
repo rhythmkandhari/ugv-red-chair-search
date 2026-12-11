@@ -16,7 +16,7 @@
 | 10 | Training | done: 30 epochs, batch 8, GPU, 10 min; best epoch 29 |
 | 11 | Hyperparameter tuning | skipped on purpose: the first configuration met the goal; fewer validation looks |
 | 12 | Evaluation | done: AP50 0.997, recall 1-4 m 0.989, precision 0.961 at cut-off 0.2 (val) |
-| - | Gate C | waiting for the user |
+| - | Gate C | approved, see line below |
 | 13 | Error analysis | todo |
 | 14 | Final test | todo |
 | 15 | Deployment | todo |
@@ -28,6 +28,7 @@ Seeds 1000 and above are reserved for closed-loop trials and never used for trai
 
 - Gate A: approved 2026-12-11
 - Gate B: approved 2026-12-11
+- Gate C: approved 2026-12-11
 - Override: red flag neural-net-small-data - user approved fine-tuning YOLO11n on 1,716 frames 2026-12-11 - reason: transfer learning from COCO weights, checked on rooms never trained on
 
 ## Notes and figures
