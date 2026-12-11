@@ -14,16 +14,19 @@
       <left_joint>left_wheel_joint</left_joint>
       <right_joint>right_wheel_joint</right_joint>
 
-      <wheel_separation>0.35</wheel_separation>
+      <wheel_separation>0.376</wheel_separation> <!-- tyre centre to tyre centre -->
       <wheel_diameter>0.1</wheel_diameter>
 
       <command_topic>cmd_vel</command_topic>
 
+      <!-- 0 = wheel encoders. The plugin default (1) is the true world pose. -->
+      <odometry_source>0</odometry_source>
       <publish_odom>true</publish_odom>
-      <publish_odom_tf>true</publish_odom_tf>
+      <!-- odom_noise node publishes /odom and the odom TF -->
+      <publish_odom_tf>false</publish_odom_tf>
       <publish_wheel_tf>true</publish_wheel_tf>
 
-      <odometry_topic>odom</odometry_topic>
+      <ros><remapping>odom:=wheel_odom</remapping></ros>
       <odometry_frame>odom</odometry_frame>
       <robot_base_frame>base_footprint</robot_base_frame>
 
@@ -54,7 +57,7 @@
       <ray>
         <scan>
           <horizontal>
-            <samples>300</samples>
+            <samples>360</samples>
             <resolution>1</resolution>
             <min_angle>-3.14</min_angle>
             <max_angle>3.14</max_angle>
@@ -62,7 +65,7 @@
         </scan>
         <range>
           <min>0.10</min>
-          <max>30.0</max>
+          <max>5.0</max>
           <resolution>0.01</resolution>
         </range>
         <noise>
@@ -96,29 +99,29 @@
 
 <gazebo reference="caster_1">
   <material>${body_color}</material>
-  <mu1>0.2</mu1>
-  <mu2>0.2</mu2>
+  <mu1>0.01</mu1>
+  <mu2>0.01</mu2>
   <self_collide>true</self_collide>
 </gazebo>
 
 <gazebo reference="caster_2">
   <material>${body_color}</material>
-  <mu1>0.2</mu1>
-  <mu2>0.2</mu2>
+  <mu1>0.01</mu1>
+  <mu2>0.01</mu2>
   <self_collide>true</self_collide>
 </gazebo>
 
 <gazebo reference="caster_3">
   <material>${body_color}</material>
-  <mu1>0.2</mu1>
-  <mu2>0.2</mu2>
+  <mu1>0.01</mu1>
+  <mu2>0.01</mu2>
   <self_collide>true</self_collide>
 </gazebo>
 
 <gazebo reference="caster_4">
   <material>${body_color}</material>
-  <mu1>0.2</mu1>
-  <mu2>0.2</mu2>
+  <mu1>0.01</mu1>
+  <mu2>0.01</mu2>
   <self_collide>true</self_collide>
 </gazebo>
 
@@ -145,16 +148,32 @@
 
 <gazebo reference="right_wheel_1">
   <material>${body_color}</material>
-  <mu1>0.2</mu1>
-  <mu2>0.2</mu2>
+  <mu1>1.5</mu1>
+  <mu2>1.5</mu2>
   <self_collide>true</self_collide>
 </gazebo>
 
 <gazebo reference="left_wheel_1">
   <material>${body_color}</material>
-  <mu1>0.2</mu1>
-  <mu2>0.2</mu2>
+  <mu1>1.5</mu1>
+  <mu2>1.5</mu2>
   <self_collide>true</self_collide> 
+</gazebo>
+
+<gazebo reference="camera_link">
+  <sensor name="camera" type="camera">
+    <always_on>true</always_on>
+    <update_rate>10</update_rate>
+    <camera>
+      <horizontal_fov>1.20428</horizontal_fov> <!-- 69 deg -->
+      <image><width>640</width><height>480</height><format>R8G8B8</format></image>
+      <clip><near>0.05</near><far>20</far></clip>
+    </camera>
+    <plugin name="camera_plugin" filename="libgazebo_ros_camera.so">
+      <camera_name>camera</camera_name>
+      <frame_name>camera_optical_link</frame_name>
+    </plugin>
+  </sensor>
 </gazebo>
 
 </robot>

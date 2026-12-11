@@ -50,9 +50,9 @@
     <material name="silver"/>
   </visual>
   <collision>
-    <origin xyz="0.050476 -0.135241 -0.050004" rpy="0 0 0"/>
+    <origin xyz="0 0.015 0" rpy="${pi/2} 0 0"/>
     <geometry>
-      <mesh filename="file://$(find testbed_description)/meshes/left_wheel_1.stl" scale="0.001 0.001 0.001"/>
+      <cylinder radius="0.05" length="0.03"/>
     </geometry>
   </collision>
 </link>
@@ -218,9 +218,9 @@
     <material name="silver"/>
   </visual>
   <collision>
-    <origin xyz="0.050503 0.210759 -0.050004" rpy="0 0 0"/>
+    <origin xyz="0 -0.015 0" rpy="${pi/2} 0 0"/>
     <geometry>
-      <mesh filename="file://$(find testbed_description)/meshes/right_wheel_1.stl" scale="0.001 0.001 0.001"/>
+      <cylinder radius="0.05" length="0.03"/>
     </geometry>
   </collision>
 </link>
@@ -228,7 +228,8 @@
 <joint name="fixed_base_joint" type="fixed">
   <parent link="base_footprint" />
   <child link="base_link" />
-  <origin xyz="0 0 0" rpy="0 0 0" />
+  <!-- puts base_footprint at the middle of the wheel axis, the true turning centre -->
+  <origin xyz="0.0505 0.0378 0" rpy="0 0 0" />
 </joint>
 
 <joint name="left_wheel_joint" type="continuous">
@@ -285,6 +286,31 @@
   <parent link="base_link"/>
   <child link="right_wheel_1"/>
   <axis xyz="0.0 1.0 -0.0"/>
+</joint>
+
+<!-- camera: 0.30 m above the floor, level, front of the robot, on the centre line -->
+<link name="camera_link">
+  <inertial>
+    <mass value="0.01"/>
+    <inertia ixx="1e-6" iyy="1e-6" izz="1e-6" ixy="0" ixz="0" iyz="0"/>
+  </inertial>
+  <visual>
+    <geometry><box size="0.02 0.06 0.02"/></geometry>
+  </visual>
+</link>
+
+<joint name="camera_joint" type="fixed">
+  <parent link="base_footprint"/>
+  <child link="camera_link"/>
+  <origin xyz="0.17 0 0.30" rpy="0 0 0"/>
+</joint>
+
+<link name="camera_optical_link"/>
+
+<joint name="camera_optical_joint" type="fixed">
+  <parent link="camera_link"/>
+  <child link="camera_optical_link"/>
+  <origin xyz="0 0 0" rpy="${-pi/2} 0 ${-pi/2}"/>
 </joint>
 
 </robot>
