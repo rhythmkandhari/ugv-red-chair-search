@@ -4,8 +4,8 @@
 |---|---|---|
 | 1 | Data inspection | done: 1,716 frames, 46 rooms, 2,387 boxes, no duplicates |
 | 2 | EDA | done: labels checked by eye; 970 frames show the red chair |
-| 3 | Define the prediction problem | drafted below, waiting for the user |
-| - | Gate A | todo |
+| 3 | Define the prediction problem | done: contract below |
+| - | Gate A | approved, see line below |
 | 4 | Data cleaning | todo |
 | 5 | Data engineering | todo |
 | 6 | Split | todo |
@@ -25,6 +25,8 @@
 Data: `ml_pipeline/data/chairs` (not in Git), rebuilt with
 `python3 ugv_search/tools/make_dataset.py ml_pipeline/data/chairs --seeds 0-45 --views 40`.
 Seeds 1000 and above are reserved for closed-loop trials and never used for training.
+
+- Gate A: approved 2026-12-11
 
 ## Notes and figures
 
