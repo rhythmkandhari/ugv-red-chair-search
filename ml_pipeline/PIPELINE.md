@@ -11,7 +11,7 @@
 | 6 | Split | done: by room, 1016 train / 335 val / 365 test, test fingerprint frozen |
 | 7 | Feature engineering | done: none, the detector reads pixels |
 | 8 | Preprocessing | done: YOLO resizing and scaling; augmentation on train only |
-| - | Gate B | waiting for the user |
+| - | Gate B | approved, see line below |
 | 9 | Baseline | todo |
 | 10 | Training | todo |
 | 11 | Hyperparameter tuning | todo |
@@ -27,6 +27,8 @@ Data: `ml_pipeline/data/chairs` (not in Git), rebuilt with
 Seeds 1000 and above are reserved for closed-loop trials and never used for training.
 
 - Gate A: approved 2026-12-11
+- Gate B: approved 2026-12-11
+- Override: red flag neural-net-small-data - user approved fine-tuning YOLO11n on 1,716 frames 2026-12-11 - reason: transfer learning from COCO weights, checked on rooms never trained on
 
 ## Notes and figures
 
