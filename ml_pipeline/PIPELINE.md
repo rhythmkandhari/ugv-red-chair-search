@@ -1,0 +1,68 @@
+# ML pipeline: chair detector (fine-tuned YOLO11n)
+
+| # | Step | Status |
+|---|---|---|
+| 1 | Data inspection | done: 1,716 frames, 46 rooms, 2,387 boxes, no duplicates |
+| 2 | EDA | done: labels checked by eye; 970 frames show the red chair |
+| 3 | Define the prediction problem | drafted below, waiting for the user |
+| - | Gate A | todo |
+| 4 | Data cleaning | todo |
+| 5 | Data engineering | todo |
+| 6 | Split | todo |
+| 7 | Feature engineering | todo |
+| 8 | Preprocessing | todo |
+| - | Gate B | todo |
+| 9 | Baseline | todo |
+| 10 | Training | todo |
+| 11 | Hyperparameter tuning | todo |
+| 12 | Evaluation | todo |
+| - | Gate C | todo |
+| 13 | Error analysis | todo |
+| 14 | Final test | todo |
+| 15 | Deployment | todo |
+| 16 | Monitoring | todo |
+
+Data: `ml_pipeline/data/chairs` (not in Git), rebuilt with
+`python3 ugv_search/tools/make_dataset.py ml_pipeline/data/chairs --seeds 0-45 --views 40`.
+Seeds 1000 and above are reserved for closed-loop trials and never used for training.
+
+## Notes and figures
+
+- Baseline already measured (before this pipeline): COCO-pretrained YOLO11n found the single red
+  chair in 18 of 30 frames at confidence 0.25, and 0 of 5 at 5 m.
+- Figure 01_missingness.png: 4 of 12 columns have missing values; worst is red_visible at 43.5%.
+- Figure 02_target_balance.png: red_present=1 is 56.5% of 1,716 rows, so a majority-class dummy scores 56.5%; the minority share is 43.5%.
+- Figure 02_distributions.png: Histograms of 10 numeric features; 1 are strongly skewed (red_visible), which matters for scaling and outliers.
+- Figure 02_correlations.png: Strongest correlation with red_present: n_chairs (0.57); anything above 0.95 is a leakage suspect.
+- Figure 02_coverage.png: Chairs per frame, red-chair range and box height. Red-chair frames per range bin: {'(0, 1]': 172, '(1, 2]': 229, '(2, 4]': 358, '(4, 6]': 196, '(6, 12]': 15}. Shows whether far and near views are covered.
+- Figure 02_height_vs_range.png: Box height falls as 1/range when the chair is fully visible (colour = visible share). Points that break the curve are cut off or hidden, where a known-height range estimate would be wrong.
+- Figure 02_label_examples.png: Twelve random frames with their automatic labels, to check that boxes sit on chairs.
+
+## Inspection findings
+
+- Missing values only in the red-chair columns, for frames without the red chair (expected).
+- `cam_y` flagged as a leakage suspect by name: false alarm, the model sees pixels only.
+- Red-chair frames by range: 0-1 m 172, 1-2 m 229, 2-4 m 358, 4-6 m 196, over 6 m 15 (thin).
+- 210 frames have no chair (negatives, many with the red box or barrel).
+- Every room uses the same chair shape and floor and wall colours. Test rooms measure new
+  layouts, not new appearances.
+
+## Prediction problem (step 3)
+
+- Target: a box around every visible chair, any colour, one class `chair`. Labelled when at
+  least 20 % of the chair is visible; frames with a 3-20 % sliver are left out.
+- Unit and inputs: one 640x480 RGB frame from the level camera at 0.30 m, nothing else.
+- Red versus other colours is decided afterwards from the pixels in the box (module 2).
+- Metrics, on rooms never trained on: precision and recall at IoU 0.5, by range (1-2, 2-4,
+  4-6 m); mAP50. Then precision and recall for "red chair" after the colour check.
+- Goal: precision >= 0.95 and recall >= 0.90 from 1 to 4 m. The confidence threshold is picked on
+  validation and favours precision: a false chair can end a trial, a missed frame rarely does.
+- Constraint: YOLO11n at 640 px on CPU, under 100 ms per frame.
+- Split: by room, about 60/20/20.
+- Baseline: COCO-pretrained YOLO11n on the same validation frames.
+
+## Resume notes
+
+- GPU: kernel 6.8.0-136 has no NVIDIA module; boot 6.8.0-124 from GRUB. Train with
+  `conda activate pytorch`.
+- ROS tools must run with system Python, with conda deactivated.

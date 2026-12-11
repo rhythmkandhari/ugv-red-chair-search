@@ -11,24 +11,26 @@ BACK = -0.2      # x of the backrest
 LEG_RADIUS = 0.022
 
 
-def _parts():
-    """(x, y, z, geometry, is_dark_shade) for every piece."""
+def parts():
+    """Every piece as (x, y, z, sx, sy, sz, is_dark_shade, is_round)."""
     def box(x, y, z, sx, sy, sz, dark=False):
-        return x, y, z, f'<box><size>{sx} {sy} {sz}</size></box>', dark
+        return x, y, z, sx, sy, sz, dark, False
 
-    leg = f'<cylinder><radius>{LEG_RADIUS}</radius><length>0.43</length></cylinder>'
-    parts = [box(0, 0, 0.45, SEAT, SEAT, 0.04),
-             box(BACK, 0, 0.87, 0.03, SEAT, 0.09),
-             box(BACK, 0, 0.65, 0.03, SEAT, 0.05, dark=True)]
-    parts += [box(BACK, y, 0.74, 0.02, 0.05, 0.2, dark=True) for y in (-0.1, 0, 0.1)]
-    parts += [box(BACK, y, 0.68, 0.04, 0.04, 0.46) for y in (-0.2, 0.2)]
-    parts += [(x, y, 0.215, leg, y > 0) for x in (-0.2, 0.2) for y in (-0.2, 0.2)]
-    return parts
+    pieces = [box(0, 0, 0.45, SEAT, SEAT, 0.04),
+              box(BACK, 0, 0.87, 0.03, SEAT, 0.09),
+              box(BACK, 0, 0.65, 0.03, SEAT, 0.05, dark=True)]
+    pieces += [box(BACK, y, 0.74, 0.02, 0.05, 0.2, dark=True) for y in (-0.1, 0, 0.1)]
+    pieces += [box(BACK, y, 0.68, 0.04, 0.04, 0.46) for y in (-0.2, 0.2)]
+    pieces += [(x, y, 0.215, 2 * LEG_RADIUS, 2 * LEG_RADIUS, 0.43, y > 0, True)
+               for x in (-0.2, 0.2) for y in (-0.2, 0.2)]
+    return pieces
 
 
 def chair_sdf(name, rgb, x=0.0, y=0.0, yaw=0.0):
     xml = ''
-    for i, (px, py, pz, geometry, dark) in enumerate(_parts()):
+    for i, (px, py, pz, sx, sy, sz, dark, is_round) in enumerate(parts()):
+        geometry = (f'<cylinder><radius>{LEG_RADIUS}</radius><length>{sz}</length></cylinder>'
+                    if is_round else f'<box><size>{sx} {sy} {sz}</size></box>')
         colour = '{:.3f} {:.3f} {:.3f} 1'.format(*(c * (0.6 if dark else 1.0) for c in rgb))
         body = f'<pose>{px} {py} {pz} 0 0 0</pose><geometry>{geometry}</geometry>'
         xml += (f'<collision name="c{i}">{body}</collision>'

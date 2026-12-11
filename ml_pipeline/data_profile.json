@@ -1,0 +1,176 @@
+{
+  "schema_version": "1",
+  "created": "2026-12-11",
+  "shape": {
+    "n_rows": 1716,
+    "n_cols": 12,
+    "memory_mb": 0.28,
+    "sampled": false,
+    "sample_rows": null
+  },
+  "target": {
+    "name": "red_present",
+    "task": "binary",
+    "n_classes": 2,
+    "class_balance": {
+      "1": 0.5653,
+      "0": 0.4347
+    },
+    "minority_frac": 0.4347
+  },
+  "columns": {
+    "image": {
+      "kind": "id",
+      "missing_frac": 0.0,
+      "n_unique": 1716,
+      "unique_frac": 1.0
+    },
+    "seed": {
+      "kind": "numeric",
+      "missing_frac": 0.0,
+      "n_unique": 46,
+      "unique_frac": 0.0268,
+      "min": 0.0,
+      "median": 23.0,
+      "max": 45.0,
+      "skew": -0.0055,
+      "outlier_frac": 0.0
+    },
+    "light": {
+      "kind": "numeric",
+      "missing_frac": 0.0,
+      "n_unique": 45,
+      "unique_frac": 0.0262,
+      "min": 0.223,
+      "median": 0.5205,
+      "max": 0.793,
+      "skew": 0.0128,
+      "outlier_frac": 0.0
+    },
+    "cam_x": {
+      "kind": "numeric",
+      "missing_frac": 0.0,
+      "n_unique": 1524,
+      "unique_frac": 0.8881,
+      "min": -3.794,
+      "median": -0.0435,
+      "max": 3.786,
+      "skew": 0.0336,
+      "outlier_frac": 0.0
+    },
+    "cam_y": {
+      "kind": "numeric",
+      "missing_frac": 0.0,
+      "n_unique": 1533,
+      "unique_frac": 0.8934,
+      "min": -3.797,
+      "median": -0.2305,
+      "max": 3.796,
+      "skew": 0.0726,
+      "outlier_frac": 0.0
+    },
+    "cam_yaw": {
+      "kind": "numeric",
+      "missing_frac": 0.0,
+      "n_unique": 1509,
+      "unique_frac": 0.8794,
+      "min": -3.653,
+      "median": -0.069,
+      "max": 3.622,
+      "skew": 0.0438,
+      "outlier_frac": 0.0
+    },
+    "n_chairs": {
+      "kind": "numeric",
+      "missing_frac": 0.0,
+      "n_unique": 4,
+      "unique_frac": 0.0023,
+      "min": 0.0,
+      "median": 1.0,
+      "max": 3.0,
+      "skew": 0.257,
+      "outlier_frac": 0.0
+    },
+    "red_present": {
+      "kind": "numeric",
+      "missing_frac": 0.0,
+      "n_unique": 2,
+      "unique_frac": 0.0012,
+      "min": 0.0,
+      "median": 1.0,
+      "max": 1.0,
+      "skew": -0.2636,
+      "outlier_frac": 0.0
+    },
+    "red_visible": {
+      "kind": "numeric",
+      "missing_frac": 0.4347,
+      "n_unique": 348,
+      "unique_frac": 0.2028,
+      "min": 0.201,
+      "median": 0.996,
+      "max": 1.0,
+      "skew": -1.2599,
+      "outlier_frac": 0.0155
+    },
+    "red_range": {
+      "kind": "numeric",
+      "missing_frac": 0.4347,
+      "n_unique": 882,
+      "unique_frac": 0.514,
+      "min": 0.187,
+      "median": 2.416,
+      "max": 7.77,
+      "skew": 0.4877,
+      "outlier_frac": 0.001
+    },
+    "red_bearing_deg": {
+      "kind": "numeric",
+      "missing_frac": 0.4347,
+      "n_unique": 904,
+      "unique_frac": 0.5268,
+      "min": -45.69,
+      "median": -0.595,
+      "max": 38.86,
+      "skew": 0.0203,
+      "outlier_frac": 0.0
+    },
+    "red_box_h": {
+      "kind": "numeric",
+      "missing_frac": 0.4347,
+      "n_unique": 831,
+      "unique_frac": 0.4843,
+      "min": 18.2,
+      "median": 178.35,
+      "max": 480.0,
+      "skew": 0.6503,
+      "outlier_frac": 0.0
+    }
+  },
+  "duplicates": {
+    "exact_row_frac": 0.0
+  },
+  "constant_columns": [],
+  "high_cardinality_categoricals": [],
+  "datetime_columns": [],
+  "time_col": null,
+  "group_col": "seed",
+  "entity_candidates": [],
+  "leakage_suspects": [
+    {
+      "column": "cam_y",
+      "reason": "name suggests post-outcome information"
+    }
+  ],
+  "traits": {
+    "n_rows": 1716,
+    "n_features": 11,
+    "task": "binary",
+    "minority_frac": 0.4347,
+    "has_datetime": false,
+    "has_groups": true,
+    "small_data": true,
+    "imbalanced": false,
+    "high_card_categoricals": []
+  }
+}

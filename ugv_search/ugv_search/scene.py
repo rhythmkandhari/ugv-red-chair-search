@@ -68,8 +68,8 @@ def generate(seed):
             'light': rng.uniform(0.2, 0.8)}
 
 
-def scene_sdf(scene):
-    models = []
+def scene_sdf(scene, extra_models=()):
+    models = list(extra_models)
     for o in scene['objects']:
         pose = (o['x'], o['y'], o['yaw'])
         if o['kind'] == 'chair':

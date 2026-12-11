@@ -4,3 +4,5 @@ __pycache__/
 # personal reference configs and an unrelated earlier project
 /config/
 /testbed_agent/
+ml_pipeline/data/
+ml_pipeline/runs/
