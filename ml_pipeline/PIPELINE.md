@@ -12,11 +12,11 @@
 | 7 | Feature engineering | done: none, the detector reads pixels |
 | 8 | Preprocessing | done: YOLO resizing and scaling; augmentation on train only |
 | - | Gate B | approved, see line below |
-| 9 | Baseline | todo |
-| 10 | Training | todo |
-| 11 | Hyperparameter tuning | todo |
-| 12 | Evaluation | todo |
-| - | Gate C | todo |
+| 9 | Baseline | done: COCO YOLO11n, recall 1-4 m 0.75 at precision 0.96 (val) |
+| 10 | Training | done: 30 epochs, batch 8, GPU, 10 min; best epoch 29 |
+| 11 | Hyperparameter tuning | skipped on purpose: the first configuration met the goal; fewer validation looks |
+| 12 | Evaluation | done: AP50 0.997, recall 1-4 m 0.989, precision 0.961 at cut-off 0.2 (val) |
+| - | Gate C | waiting for the user |
 | 13 | Error analysis | todo |
 | 14 | Final test | todo |
 | 15 | Deployment | todo |
@@ -74,9 +74,26 @@ Model rationale:
 - ruled out: training from scratch (too few images); YOLO11s (slower; only if nano misses the goal); random split by frame (leaks rooms)
 - metric: precision and recall at IoU 0.5 by range, plus mAP50
 
+## Results on the validation rooms (335 frames, 9 rooms)
+
+| | COCO YOLO11n | Fine-tuned |
+|---|---|---|
+| cut-off chosen (precision >= 0.95) | 0.10 | 0.20 |
+| precision | 0.963 | 0.961 |
+| recall 0-1 m / 1-2 / 2-4 / 4-6 | 0.27 / 0.83 / 0.71 / 0.24 | 1.00 / 1.00 / 0.98 / 1.00 |
+| recall 1-4 m | 0.75 | 0.989 |
+| AP50 | 0.725 | 0.997 |
+
+- Leakage checks passed: no frame, image file or room shared between splits.
+- The validation set chose the last epoch and the cut-off, so these numbers are slightly optimistic.
+- First training attempt failed: batch 16 ran out of the 4 GB GPU; batch 8 worked.
+
 ## Resume notes
 
 - GPU: kernel 6.8.0-136 has no NVIDIA module; boot 6.8.0-124 from GRUB. Train with
   `conda activate pytorch`.
 - ROS tools must run with system Python, with conda deactivated.
 - Figure 04_split_by_range.png: Red-chair frames per range and split (1016/335/365 frames, no room shared). Every split covers 0-6 m, so scores by range are meaningful.
+- Figure 12_precision_recall.png: Precision against recall as the confidence cut-off moves, on the validation rooms. The fine-tuned curve stays near the top right; the pretrained one loses recall long before precision.
+- Figure 12_recall_by_range.png: Share of chairs found by distance, at the cut-off that keeps precision above 0.95. The pretrained model fails at both ends of the range; the fine-tuned one does not.
+- Figure 12_learning_curve.png: Loss and score per training pass. Validation loss keeps falling with training loss and the score levels off near 0.99, so the model has not memorised the training rooms.
