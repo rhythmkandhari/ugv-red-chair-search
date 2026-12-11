@@ -118,11 +118,12 @@ def run(seed, weights, folder=None, gui=False, image_noise=0.0, odom_multiplier=
             out = Twist()
             out.linear.x, out.angular.z = float(v), float(w)
             cmd.publish(out)
+            report.publish(String(data=f'{status} {mission.state} t={elapsed:.1f}s'))
             lowest = min(lowest, clearance(latest['truth'], objects))
             trace.write(f'{elapsed:.2f},{mission.state},{latest["truth"][0]:.3f},{latest["truth"][1]:.3f},'
                         f'{latest["truth"][2]:.3f},{v:.2f},{w:.2f}\n')
         cmd.publish(Twist())
-        report.publish(String(data=status))
+        report.publish(String(data=status))  # final word: TARGET_REACHED or TARGET_NOT_FOUND
         for _ in range(5):  # let the robot settle before measuring
             rclpy.spin_once(node, timeout_sec=0.1)
     finally:
