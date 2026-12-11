@@ -20,18 +20,23 @@ def generate_launch_description():
         DeclareLaunchArgument('world', default_value=os.path.join(here, 'worlds', 'chair_test.world')),
         DeclareLaunchArgument('gui', default_value='false'),
         DeclareLaunchArgument('seed', default_value='0'),
+        DeclareLaunchArgument('yaw', default_value='0.0'),
         # never try to fetch models over the network
         SetEnvironmentVariable('GAZEBO_MODEL_DATABASE_URI', ''),
         IncludeLaunchDescription(
             PythonLaunchDescriptionSource(os.path.join(gazebo_ros, 'launch', 'gazebo.launch.py')),
             launch_arguments={'world': LaunchConfiguration('world'),
-                              'gui': LaunchConfiguration('gui')}.items()),
+                              'gui': LaunchConfiguration('gui'),
+                              # spawn while paused: inserting the robot while the LiDAR
+                              # is casting rays sometimes segfaults gzserver
+                              'pause': 'true'}.items()),
         Node(package='robot_state_publisher', executable='robot_state_publisher',
              parameters=[sim_time, {'robot_description': ParameterValue(
                  Command(['xacro ', os.path.join(description, 'urdf', 'testbed.xacro')]),
                  value_type=str)}]),
         Node(package='gazebo_ros', executable='spawn_entity.py', output='screen',
-             arguments=['-entity', 'testbed', '-topic', 'robot_description']),
+             arguments=['-entity', 'testbed', '-topic', 'robot_description', '-unpause',
+                        '-Y', LaunchConfiguration('yaw')]),
         Node(package='ugv_search', executable='odom_noise', output='screen',
              parameters=[sim_time, {'seed': ParameterValue(LaunchConfiguration('seed'), value_type=int)}]),
     ])
