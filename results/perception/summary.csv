@@ -1,0 +1,9 @@
+frames,364.0
+red_chairs_labelled,188.0
+precision,0.9319371727748691
+recall,0.9468085106382979
+false_red_on_unmatched_box,3.0
+false_red_on_other_chair,10.0
+detector_ms_mean,25.812510499996144
+detector_ms_p95,27.160298049864195
+identify_range_ms_mean,1.2555757500124924

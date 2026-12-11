@@ -13,20 +13,21 @@ DATA = Path('ml_pipeline/data/chairs')
 BINS = [(0, 1), (1, 2), (2, 4), (4, 6), (6, 99)]
 
 
-def truth(frames):
-    """For each frame of the manifest: [(box in pixels, range in m, visible share), ...]."""
+def truth(frames, data=DATA):
+    """For each frame of the manifest: [(box in pixels, range in m, visible share, chair name), ...]."""
     scenes, out = {}, []
     for row in frames.itertuples():
         scene = scenes.setdefault(row.seed, generate(row.seed))
         views = [v for v in chair_views(scene['objects'], (row.cam_x, row.cam_y, row.cam_yaw))
                  if v['box']]
         boxes = []
-        for line in (DATA / 'labels' / row.image.replace('.png', '.txt')).read_text().splitlines():
+        for line in (data / 'labels' / row.image.replace('.png', '.txt')).read_text().splitlines():
             _, x, y, w, h = map(float, line.split())
             box = np.array([(x - w / 2) * 640, (y - h / 2) * 480,
                             (x + w / 2) * 640, (y + h / 2) * 480])
             nearest = min(views, key=lambda v: np.abs(np.array(v['box']) - box).sum())
-            boxes.append((box, nearest['range'], nearest['visible']))
+            boxes.append((box, nearest['range'], nearest['visible'], nearest['name'],
+                          nearest['bearing']))
         out.append(boxes)
     return out
 
