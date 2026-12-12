@@ -1,7 +1,7 @@
 # AI usage note
 
 I used Claude Code (Claude Sonnet 5.5) throughout, working step by step with it and checking each result.
-It wrote most of the code and the first drafts of the documents. I chose the design (own navigation instead
+It wrote the first drafts of the documents. I chose the design (own navigation instead
 of Nav2, fine-tuned YOLO11n, colour only for identity, camera-only range), approved each stage of the
 detector training (data, plan, results, final test), and read the traces of every failed trial.
 
